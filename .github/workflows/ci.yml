@@ -1,5 +1,9 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch: # adds the "Run workflow" button
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -8,7 +12,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: pip install -e ".[dev]"
       - run: pytest
       - run: python -m jobhunt.charts
       - run: python -m jobhunt.export
+      - run: python -m jobhunt.site
+      - name: Run the analysis notebook and add it to the page
+        run: jupyter nbconvert --to html --execute notebooks/01_funnel.ipynb --output-dir site --output notebook
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  pages:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

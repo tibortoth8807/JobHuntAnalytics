@@ -2,6 +2,8 @@
 
 **251 job applications, one job search, real data.** I lost my job in November 2026 and logged my search. This repository asks what the log can and cannot tell me about where to put my time.
 
+**[Explore the data in your browser](https://tibortoth8807.github.io/JobHuntAnalytics/)**: filter by role and source, nothing to install.
+
 ![Talk rate per role group](docs/charts/roles.png)
 
 ## What I found
@@ -33,6 +35,7 @@ pip install -e ".[dev]"
 pytest
 python -m jobhunt.charts         # charts of this README
 python -m jobhunt.export         # star schema for Power BI and SQLite
+python -m jobhunt.site           # the web page, open site/index.html
 jupyter notebook notebooks
 ```
 
@@ -41,7 +44,7 @@ jupyter notebook notebooks
 | Path | Content |
 |---|---|
 | `data/` | The anonymised data and its [dictionary](data/README.md) |
-| `src/jobhunt/` | Anonymising, checks, statistics, charts, export |
+| `src/jobhunt/` | Anonymising, checks, statistics, charts, export, web page |
 | `notebooks/` | `01_funnel` is the analysis, `02_next_questions` is open work |
 | `sql/` | Queries on the star schema |
 | `powerbi/` | Measures and model for the report |

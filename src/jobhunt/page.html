@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JobHuntAnalytics: one job search in numbers</title>
+<meta name="description" content="Explore 251 anonymised job applications: which roles and sources led to a talk, with honest error bars.">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f7;--card:#fff;--ink:#18222c;--soft:#566370;--line:#d9dfe5;--band:#b9c6d3;--mark:#2a78d6;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#12181e;--card:#1b232b;--ink:#e8edf2;--soft:#a3b0bc;--line:#33404b;--band:#4a5b6a;--mark:#5b9ff0;--on:#0d1319}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:36px 20px 56px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;max-width:22ch}
+h2{font-size:19px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.soft{color:var(--soft);font-size:14.5px}
+a{color:var(--mark)}
+.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:24px 0 16px}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:42px;max-width:100%}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:16px}
+.bar{display:grid;grid-template-columns:130px 1fr 110px;gap:12px;align-items:center;margin:8px 0}
+.track{height:18px}
+.fill{height:100%;background:var(--mark);border-radius:0 4px 4px 0;min-width:2px}
+.num{font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:190px 1fr 74px;gap:12px;align-items:center;min-height:38px;border-radius:4px}
+.row:hover,.row:focus{background:var(--bg)}
+.plot{position:relative;height:24px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/25% 100%}
+.ci{position:absolute;top:9px;height:6px;background:var(--band);border-radius:3px}
+.dot{position:absolute;top:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--mark);box-shadow:0 0 0 2px var(--card)}
+.axis{display:grid;grid-template-columns:190px 1fr 74px;gap:12px;color:var(--soft);font-size:13px}
+.axis div{display:flex;justify-content:space-between}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:13.5px;max-width:260px;display:none;z-index:2}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th:not(:first-child),td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;margin-top:12px}
+.scroll{overflow-x:auto}
+@media (max-width:620px){.bar{grid-template-columns:92px 1fr 84px}.row{grid-template-columns:1fr 64px;gap:2px 10px;padding:6px 0}.row .plot{grid-column:1/-1;order:3}.axis{grid-template-columns:1fr}.axis span{display:none}}
+</style>
+</head>
+<body><main>
+<h1>One job search, __TOTAL__ applications, real data</h1>
+<p>I lost my job in November 2026 and logged my search. Filter the log and see which applications led to a talk, and how sure one can be about it.</p>
+<p class="soft"><a href="notebook.html">Read the full analysis</a>, <a href="applications.csv" download>download the data (CSV)</a> or see the <a href="https://github.com/tibortoth8807/JobHuntAnalytics">code on GitHub</a>.</p>
+
+<div class="filters">
+<label>Companies<select id="channel"></select></label>
+<label>Role<select id="role_group"></select></label>
+<label>Source<select id="source_group"></select></label>
+<button id="reset">Reset filters</button>
+</div>
+
+<section><h2>How far they got</h2><p class="soft" id="count" role="status"></p><div id="funnel"></div></section>
+
+<section>
+<h2>What led to a talk?</h2>
+<p class="soft">Dot: share of applications that led to a talk or test. Bar: 95% interval. A long bar means too few cases to be sure.</p>
+<label style="max-width:240px;margin-bottom:12px">Compare by<select id="by">
+<option value="role_group">Role</option><option value="source_group">Source</option><option value="applied_month">Month applied</option></select></label>
+<div id="rates"></div>
+<div class="axis"><span></span><div><i>0%</i><i>25%</i><i>50%</i><i>75%</i><i>100%</i></div><span></span></div>
+<details><summary>Show as a table</summary><div class="scroll"><table id="table"></table></div></details>
+</section>
+
+<section><h2>Why it stopped after a talk</h2><p class="soft">Closed processes only, from my own notes.</p><div id="stops"></div></section>
+
+<section><h2>Read this with care</h2>
+<p>Many quick and early internal applications were never logged, so the true rate is lower. Applications to the former employer were logged mostly when they led to a talk, so compare external companies only. Some processes are still open. This is one person's search, not the job market.</p></section>
+</main><div id="tip"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const rows=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id);
+const NAMES={external:"External companies",former_employer:"Former employer",non_it:"Outside IT",devops_cloud_ops:"DevOps, cloud, operations",testing:"Testing",industrial_embedded:"Industrial, embedded",other_software:"Other software",dotnet_fullstack:".NET, full stack",data_ai:"Data, AI",analysis_management:"Analysis, management",low_code_platform:"Low-code platforms",linkedin:"LinkedIn",company_site:"Company website",job_board:"Job board",unknown:"Not logged",former_employer_external:"Former employer, external posting",job_fair:"Job fair",missing_experience:"Missing experience",withdrew_or_no_fit:"Withdrew or no fit",ghosted:"No answer after the talk",no_reason_given:"No reason given",language:"Language",coding_or_theory_test:"Coding or theory test",business_reason:"Business reason"};
+const name=v=>v==null?"Month not logged":NAMES[v]||(v[0].toUpperCase()+v.slice(1)).replaceAll("_"," ");
+const FILTERS=["channel","role_group","source_group"],pct=x=>(100*x).toFixed(0)+"%";
+// same formula as wilson() in src/jobhunt/stats.py
+function wilson(k,n,z=1.96){if(!n)return[0,1];const p=k/n,c=p+z*z/(2*n),s=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)),d=1+z*z/n;return[Math.max(0,(c-s)/d),Math.min(1,(c+s)/d)]}
+const count=(list,key)=>{const m=new Map;for(const r of list)m.set(r[key],(m.get(r[key])||0)+1);return[...m].sort((a,b)=>b[1]-a[1])};
+for(const f of FILTERS)$(f).innerHTML='<option value="">All</option>'+count(rows,f).map(([v])=>`<option value="${v}">${name(v)}</option>`).join("");
+const bars=(items,max)=>items.map(([l,n,t])=>`<div class="bar"><span>${l}</span><div class="track"><div class="fill" style="width:${max?100*n/max:0}%"></div></div><span class="num">${t}</span></div>`).join("");
+function draw(){
+ const d=rows.filter(r=>FILTERS.every(f=>!$(f).value||r[f]===$(f).value)),n=d.length,by=$("by").value;
+ $("count").textContent=n?`${n} of ${rows.length} applications selected.`:"No application matches these filters. Reset them to start again.";
+ $("funnel").innerHTML=bars([["Applied",n],["Invited",d.filter(r=>r.invited).length],["Talk or test",d.filter(r=>r.reached_talk).length],["Round 2",d.filter(r=>r.reached_round_2).length]].map(([l,k])=>[l,k,n?`${k} (${pct(k/n)})`:"0"]),n);
+ const g=count(d,by).map(([v,c])=>{const k=d.filter(r=>r[by]===v&&r.reached_talk).length,[lo,hi]=wilson(k,c);return{v,c,k,p:k/c,lo,hi}});
+ g.sort(by==="applied_month"?(a,b)=>String(a.v??"z").localeCompare(String(b.v??"z")):(a,b)=>b.p-a.p||b.c-a.c);
+ $("rates").innerHTML=g.map(x=>`<div class="row" tabindex="0" data-tip="${name(x.v)}: ${x.k} of ${x.c} (${pct(x.p)}). 95% interval ${pct(x.lo)} to ${pct(x.hi)}"><span>${name(x.v)}</span><div class="plot"><div class="ci" style="left:${100*x.lo}%;width:${100*(x.hi-x.lo)}%"></div><div class="dot" style="left:${100*x.p}%"></div></div><span class="num">${x.k} of ${x.c}</span></div>`).join("");
+ $("table").innerHTML="<tr><th>Group</th><th>Applications</th><th>Talks</th><th>Rate</th><th>95% interval</th></tr>"+g.map(x=>`<tr><td>${name(x.v)}</td><td>${x.c}</td><td>${x.k}</td><td>${pct(x.p)}</td><td>${pct(x.lo)} to ${pct(x.hi)}</td></tr>`).join("");
+ const s=count(d.filter(r=>r.stop_reason),"stop_reason");
+ $("stops").innerHTML=s.length?bars(s.map(([v,k])=>[name(v),k,k]),s[0][1]):'<p class="soft">No closed process with a talk in this selection.</p>';
+}
+const reset=()=>{for(const f of FILTERS)$(f).value="";$("channel").value="external";draw()};
+for(const id of[...FILTERS,"by"])$(id).onchange=draw;$("reset").onclick=reset;
+const tip=$("tip"),show=(el,x,y)=>{tip.textContent=el.dataset.tip;tip.style.display="block";tip.style.left=Math.max(8,Math.min(x+12,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=Math.min(y+14,innerHeight-tip.offsetHeight-8)+"px"},hide=()=>tip.style.display="none";
+$("rates").onmousemove=e=>{const r=e.target.closest(".row");r?show(r,e.clientX,e.clientY):hide()};$("rates").onmouseleave=hide;
+$("rates").addEventListener("focusin",e=>{const b=e.target.getBoundingClientRect();show(e.target,b.left+180,b.top+20)});$("rates").addEventListener("focusout",hide);
+reset();
+</script></body></html>
