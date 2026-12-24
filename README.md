@@ -2,7 +2,9 @@
 
 **251 job applications, one job search, real data.** I lost my job in November 2026 and logged my search. This repository asks what the log can and cannot tell me about where to put my time.
 
-**[Explore the data in your browser](https://tibortoth8807.github.io/JobHuntAnalytics/)**: filter by role and source, nothing to install.
+[![A city at night where every window is one job application and the lit ones led to a talk](docs/city.png)](https://tibortoth8807.github.io/JobHuntAnalytics/)
+
+**[Walk through the city](https://tibortoth8807.github.io/JobHuntAnalytics/)**: every window is one application, and the light is on where it led to a talk. Rebuild it by role, source or month.
 
 ![Talk rate per role group](docs/charts/roles.png)
 

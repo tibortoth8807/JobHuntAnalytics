@@ -3,100 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JobHuntAnalytics: one job search in numbers</title>
-<meta name="description" content="Explore 251 anonymised job applications: which roles and sources led to a talk, with honest error bars.">
+<title>JobHuntAnalytics: __TOTAL__ windows, one job search</title>
+<meta name="description" content="A city where every window is a real job application. The light is on where it led to a talk.">
 <style>
-:root{color-scheme:light dark;--bg:#f3f5f7;--card:#fff;--ink:#18222c;--soft:#566370;--line:#d9dfe5;--band:#b9c6d3;--mark:#2a78d6;--on:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#12181e;--card:#1b232b;--ink:#e8edf2;--soft:#a3b0bc;--line:#33404b;--band:#4a5b6a;--mark:#5b9ff0;--on:#0d1319}}
+:root{color-scheme:dark;--ink:#f4f1ff;--soft:#bdbbdc;--line:#4b4a7c;--wall:#111634;--wall2:#1b2148;--off:#303a6b;--inv:#8fa3f5;--on:#ffc94d;--top:#fff6d6;--ground:#0b0f26}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
-main{max-width:1000px;margin:0 auto;padding:36px 20px 56px}
-h1{font-size:clamp(26px,5vw,38px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;max-width:22ch}
-h2{font-size:19px;margin:0 0 4px}
-p{margin:0 0 12px;max-width:68ch}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+a{color:var(--on)}
+:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+.sky{background:linear-gradient(#141a42,#2b2a63 45%,#6a3f78 78%,#b8606f)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header{padding-top:36px}
+h1{font-size:clamp(32px,6.2vw,64px);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:0 0 14px;max-width:15ch}
+header p{max-width:58ch;margin:0 0 20px;font-size:17px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 28px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+legend{float:left;margin-right:4px;color:var(--soft);font-size:14.5px}
+.controls button{font:inherit;font-size:15px;color:var(--ink);background:#0f143499;border:1px solid #6b69a3;border-radius:99px;padding:7px 15px;min-height:40px;cursor:pointer}
+.controls button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1a1530;font-weight:650}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:18px 0 0;padding:0;list-style:none;font-size:14.5px}
+.key i{display:inline-block;width:11px;height:14px;margin-right:7px;vertical-align:-2px;border-radius:1px}
+#city{position:relative;margin-top:26px}
+.house{position:absolute;padding:0;border:0;background:linear-gradient(90deg,var(--wall2),var(--wall) 60%);border-radius:3px 3px 0 0;cursor:pointer;transition:left .8s,top .8s,width .8s,height .8s}
+.house:hover,.house[aria-pressed=true]{box-shadow:0 0 0 2px var(--on)}
+.w{position:absolute;left:0;top:0;border-radius:1px;background:var(--off);transition:transform .9s cubic-bezier(.5,0,.2,1),width .8s,height .8s,background-color .35s,opacity .5s}
+.w.inv{background:var(--inv)}.w.on{background:var(--on);box-shadow:0 0 7px #ffc94d88}.w.top{background:var(--top);box-shadow:0 0 0 1.5px var(--on),0 0 14px 3px #ffc94dcc}
+.asleep .w{background:var(--off)!important;box-shadow:none!important}
+.tag{position:absolute;text-align:center;font-size:13.5px;line-height:1.25;color:var(--ink)}
+.tag b{display:block;color:var(--on);font-variant-numeric:tabular-nums}
+.street{position:absolute;left:0;right:0;height:2px;background:#0b0f26}
+.below{background:var(--ground);padding:34px 0 60px}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:28px 56px}
+h2{font-size:24px;letter-spacing:-.015em;line-height:1.2;margin:0 0 8px}
 .soft{color:var(--soft);font-size:14.5px}
-a{color:var(--mark)}
-.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:24px 0 16px}
-label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
-select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:42px;max-width:100%}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:16px}
-.bar{display:grid;grid-template-columns:130px 1fr 110px;gap:12px;align-items:center;margin:8px 0}
-.track{height:18px}
-.fill{height:100%;background:var(--mark);border-radius:0 4px 4px 0;min-width:2px}
+.steps{list-style:none;padding:0;margin:18px 0 0}
+.steps li{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:start;padding:9px 0;border-top:1px solid #2a2f59}
+.steps b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.steps div{display:flex;flex-wrap:wrap;gap:3px;padding-top:5px}
+.steps i{width:7px;height:10px;border-radius:1px;background:#4d5a96}
+.steps .on i{background:var(--on)}.steps .inv i{background:var(--inv)}.steps .top i{background:var(--top)}
+.why{margin:18px 0 0;padding:0;list-style:none}
+.why li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid #2a2f59}
+.sure{margin-top:44px}
+.row{display:grid;grid-template-columns:200px 1fr 76px;gap:14px;align-items:center;min-height:34px}
+.plot{position:relative;height:20px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.ci{position:absolute;top:7px;height:6px;background:#5a67a8;border-radius:3px}
+.dot{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--on);box-shadow:0 0 0 2px var(--ground)}
 .num{font-variant-numeric:tabular-nums}
-.row{display:grid;grid-template-columns:190px 1fr 74px;gap:12px;align-items:center;min-height:38px;border-radius:4px}
-.row:hover,.row:focus{background:var(--bg)}
-.plot{position:relative;height:24px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/25% 100%}
-.ci{position:absolute;top:9px;height:6px;background:var(--band);border-radius:3px}
-.dot{position:absolute;top:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--mark);box-shadow:0 0 0 2px var(--card)}
-.axis{display:grid;grid-template-columns:190px 1fr 74px;gap:12px;color:var(--soft);font-size:13px}
-.axis div{display:flex;justify-content:space-between}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:13.5px;max-width:260px;display:none;z-index:2}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
-th:not(:first-child),td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
-details summary{cursor:pointer;margin-top:12px}
-.scroll{overflow-x:auto}
-@media (max-width:620px){.bar{grid-template-columns:92px 1fr 84px}.row{grid-template-columns:1fr 64px;gap:2px 10px;padding:6px 0}.row .plot{grid-column:1/-1;order:3}.axis{grid-template-columns:1fr}.axis span{display:none}}
+.care{margin-top:44px;max-width:72ch}
+#tip{position:fixed;z-index:3;display:none;pointer-events:none;max-width:250px;background:#fff6d6;color:#1a1530;padding:9px 12px;border-radius:4px;font-size:14px;line-height:1.4}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.row{grid-template-columns:1fr 70px;gap:0 10px;padding:6px 0}.row .plot{grid-column:1/-1;order:3}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body><main>
-<h1>One job search, __TOTAL__ applications, real data</h1>
-<p>I lost my job in November 2026 and logged my search. Filter the log and see which applications led to a talk, and how sure one can be about it.</p>
-<p class="soft"><a href="notebook.html">Read the full analysis</a>, <a href="applications.csv" download>download the data (CSV)</a> or see the <a href="https://github.com/tibortoth8807/JobHuntAnalytics">code on GitHub</a>.</p>
-
-<div class="filters">
-<label>Companies<select id="channel"></select></label>
-<label>Role<select id="role_group"></select></label>
-<label>Source<select id="source_group"></select></label>
-<button id="reset">Reset filters</button>
+<body>
+<div class="sky"><div class="wrap">
+<header>
+<h1>Every window is a job application</h1>
+<p>I lost my job in November 2026 and logged __TOTAL__ applications. The light is on where one led to a talk. Most of the city stayed dark, so I looked at where the lights are.</p>
+<div class="controls">
+<fieldset id="by"><legend>Build the city by</legend></fieldset>
+<fieldset id="channel"><legend>Show</legend></fieldset>
 </div>
-
-<section><h2>How far they got</h2><p class="soft" id="count" role="status"></p><div id="funnel"></div></section>
-
-<section>
-<h2>What led to a talk?</h2>
-<p class="soft">Dot: share of applications that led to a talk or test. Bar: 95% interval. A long bar means too few cases to be sure.</p>
-<label style="max-width:240px;margin-bottom:12px">Compare by<select id="by">
-<option value="role_group">Role</option><option value="source_group">Source</option><option value="applied_month">Month applied</option></select></label>
-<div id="rates"></div>
-<div class="axis"><span></span><div><i>0%</i><i>25%</i><i>50%</i><i>75%</i><i>100%</i></div><span></span></div>
-<details><summary>Show as a table</summary><div class="scroll"><table id="table"></table></div></details>
-</section>
-
-<section><h2>Why it stopped after a talk</h2><p class="soft">Closed processes only, from my own notes.</p><div id="stops"></div></section>
-
-<section><h2>Read this with care</h2>
-<p>Many quick and early internal applications were never logged, so the true rate is lower. Applications to the former employer were logged mostly when they led to a talk, so compare external companies only. Some processes are still open. This is one person's search, not the job market.</p></section>
-</main><div id="tip"></div>
+<ul class="key"><li><i style="background:var(--off)"></i>No talk</li><li><i style="background:var(--inv)"></i>Invited, no talk</li><li><i style="background:var(--on)"></i>Talk or test</li><li><i style="background:var(--top);box-shadow:0 0 0 1.5px var(--on)"></i>Second round</li></ul>
+</header>
+<div id="city" class="asleep"></div>
+</div></div>
+<div class="below"><div class="wrap">
+<div class="cols">
+<section><h2 id="title" role="status"></h2><p class="soft" id="sentence"></p><ol class="steps" id="steps"></ol></section>
+<section><h2>Why it went dark after a talk</h2><p class="soft">Closed processes, from my own notes.</p><ul class="why" id="why"></ul></section>
+</div>
+<section class="sure"><h2>How sure can I be?</h2>
+<p class="soft">Dot: share that led to a talk. Bar: 95% interval, scale 0 to 100%. A long bar means too few cases to be sure.</p><div id="rates"></div></section>
+<section class="care"><h2>Read the city with care</h2>
+<p>Many quick and early internal applications were never logged, so the real city is darker. Applications to the former employer were logged mostly when they led to a talk, so only external companies are shown at first. Some processes are still open. This is one person's search, not the job market.</p>
+<p><a href="notebook.html">Read the full analysis</a>, <a href="applications.csv" download>download the data (CSV)</a> or see the <a href="https://github.com/tibortoth8807/JobHuntAnalytics">code on GitHub</a>.</p></section>
+</div></div><div id="tip"></div>
 <script id="data" type="application/json">__DATA__</script>
 <script>
-const rows=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id);
-const NAMES={external:"External companies",former_employer:"Former employer",non_it:"Outside IT",devops_cloud_ops:"DevOps, cloud, operations",testing:"Testing",industrial_embedded:"Industrial, embedded",other_software:"Other software",dotnet_fullstack:".NET, full stack",data_ai:"Data, AI",analysis_management:"Analysis, management",low_code_platform:"Low-code platforms",linkedin:"LinkedIn",company_site:"Company website",job_board:"Job board",unknown:"Not logged",former_employer_external:"Former employer, external posting",job_fair:"Job fair",missing_experience:"Missing experience",withdrew_or_no_fit:"Withdrew or no fit",ghosted:"No answer after the talk",no_reason_given:"No reason given",language:"Language",coding_or_theory_test:"Coding or theory test",business_reason:"Business reason"};
-const name=v=>v==null?"Month not logged":NAMES[v]||(v[0].toUpperCase()+v.slice(1)).replaceAll("_"," ");
-const FILTERS=["channel","role_group","source_group"],pct=x=>(100*x).toFixed(0)+"%";
+const rows=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id),city=$("city");
+const NAMES={non_it:"Outside IT",devops_cloud_ops:"DevOps, cloud",testing:"Testing",industrial_embedded:"Industrial, embedded",other_software:"Other software",dotnet_fullstack:".NET, full stack",data_ai:"Data, AI",analysis_management:"Analysis, mgmt",low_code_platform:"Low-code",linkedin:"LinkedIn",company_site:"Company website",job_board:"Job board",unknown:"Not logged",former_employer_external:"Former employer, public ad",job_fair:"Job fair",no_reply:"No reply",closed_other:"Closed, other",missing_experience:"Missing experience",withdrew_or_no_fit:"Withdrew or no fit",ghosted:"No answer after the talk",no_reason_given:"No reason given",coding_or_theory_test:"Coding or theory test",business_reason:"Business reason","2026-10":"October","2026-11":"November","2026-12":"December"};
+const name=v=>v==null?"Month not logged":NAMES[v]||v[0].toUpperCase()+v.slice(1);
+const BY={role_group:"Role",source_group:"Source",applied_month:"Month"},CH={external:"External companies",former_employer:"Former employer","":"All"};
+const state={by:"role_group",channel:"external",pick:undefined},pct=x=>(100*x).toFixed(0)+"%";
 // same formula as wilson() in src/jobhunt/stats.py
 function wilson(k,n,z=1.96){if(!n)return[0,1];const p=k/n,c=p+z*z/(2*n),s=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)),d=1+z*z/n;return[Math.max(0,(c-s)/d),Math.min(1,(c+s)/d)]}
-const count=(list,key)=>{const m=new Map;for(const r of list)m.set(r[key],(m.get(r[key])||0)+1);return[...m].sort((a,b)=>b[1]-a[1])};
-for(const f of FILTERS)$(f).innerHTML='<option value="">All</option>'+count(rows,f).map(([v])=>`<option value="${v}">${name(v)}</option>`).join("");
-const bars=(items,max)=>items.map(([l,n,t])=>`<div class="bar"><span>${l}</span><div class="track"><div class="fill" style="width:${max?100*n/max:0}%"></div></div><span class="num">${t}</span></div>`).join("");
-function draw(){
- const d=rows.filter(r=>FILTERS.every(f=>!$(f).value||r[f]===$(f).value)),n=d.length,by=$("by").value;
- $("count").textContent=n?`${n} of ${rows.length} applications selected.`:"No application matches these filters. Reset them to start again.";
- $("funnel").innerHTML=bars([["Applied",n],["Invited",d.filter(r=>r.invited).length],["Talk or test",d.filter(r=>r.reached_talk).length],["Round 2",d.filter(r=>r.reached_round_2).length]].map(([l,k])=>[l,k,n?`${k} (${pct(k/n)})`:"0"]),n);
- const g=count(d,by).map(([v,c])=>{const k=d.filter(r=>r[by]===v&&r.reached_talk).length,[lo,hi]=wilson(k,c);return{v,c,k,p:k/c,lo,hi}});
- g.sort(by==="applied_month"?(a,b)=>String(a.v??"z").localeCompare(String(b.v??"z")):(a,b)=>b.p-a.p||b.c-a.c);
- $("rates").innerHTML=g.map(x=>`<div class="row" tabindex="0" data-tip="${name(x.v)}: ${x.k} of ${x.c} (${pct(x.p)}). 95% interval ${pct(x.lo)} to ${pct(x.hi)}"><span>${name(x.v)}</span><div class="plot"><div class="ci" style="left:${100*x.lo}%;width:${100*(x.hi-x.lo)}%"></div><div class="dot" style="left:${100*x.p}%"></div></div><span class="num">${x.k} of ${x.c}</span></div>`).join("");
- $("table").innerHTML="<tr><th>Group</th><th>Applications</th><th>Talks</th><th>Rate</th><th>95% interval</th></tr>"+g.map(x=>`<tr><td>${name(x.v)}</td><td>${x.c}</td><td>${x.k}</td><td>${pct(x.p)}</td><td>${pct(x.lo)} to ${pct(x.hi)}</td></tr>`).join("");
- const s=count(d.filter(r=>r.stop_reason),"stop_reason");
- $("stops").innerHTML=s.length?bars(s.map(([v,k])=>[name(v),k,k]),s[0][1]):'<p class="soft">No closed process with a talk in this selection.</p>';
-}
-const reset=()=>{for(const f of FILTERS)$(f).value="";$("channel").value="external";draw()};
-for(const id of[...FILTERS,"by"])$(id).onchange=draw;$("reset").onclick=reset;
-const tip=$("tip"),show=(el,x,y)=>{tip.textContent=el.dataset.tip;tip.style.display="block";tip.style.left=Math.max(8,Math.min(x+12,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=Math.min(y+14,innerHeight-tip.offsetHeight-8)+"px"},hide=()=>tip.style.display="none";
-$("rates").onmousemove=e=>{const r=e.target.closest(".row");r?show(r,e.clientX,e.clientY):hide()};$("rates").onmouseleave=hide;
-$("rates").addEventListener("focusin",e=>{const b=e.target.getBoundingClientRect();show(e.target,b.left+180,b.top+20)});$("rates").addEventListener("focusout",hide);
-reset();
+const kind=r=>r.reached_round_2?"top":r.reached_talk?"on":r.invited?"inv":"";
+const houses=new Map,wins=rows.map((r,i)=>{const e=document.createElement("div");e.className="w "+kind(r);e.dataset.i=i;e.setAttribute("aria-hidden","true");return e});
+const street=document.createElement("div");
+function groups(){
+ const m=new Map;rows.forEach((r,i)=>{if(!state.channel||r.channel===state.channel){const v=r[state.by];m.has(v)||m.set(v,[]);m.get(v).push(i)}});
+ const g=[...m].map(([v,ids])=>{const n=ids.length,k=ids.filter(i=>rows[i].reached_talk).length,[lo,hi]=wilson(k,n);return{v,ids,n,k,p:k/n,lo,hi}});
+ return g.sort(state.by==="applied_month"?(a,b)=>String(a.v??"z").localeCompare(String(b.v??"z")):(a,b)=>b.p-a.p||b.n-a.n)}
+function build(){
+ const g=groups(),W=city.clientWidth,per=W<620?3:g.length,cols=W<620?5:g.length<5?8:4,slot=W/per;
+ const ww=Math.min(15,Math.max(6,(slot*.8-10)/(cols*1.5))),gap=ww*.5,wh=ww*1.25,fl=wh+gap,bw=cols*(ww+gap)+gap;
+ city.querySelectorAll(".house,.tag,.street").forEach(e=>e.remove());
+ const used=new Set;let y=0;
+ for(let s=0;s<g.length;s+=per){
+  const line=g.slice(s,s+per),H=Math.max(...line.map(x=>Math.ceil(x.n/cols)))*fl+gap+ww;y+=s?26:0;const base=y+H,off=(W-line.length*slot)/2;
+  line.forEach((x,j)=>{
+   const h=Math.ceil(x.n/cols)*fl+gap+ww,left=off+j*slot+(slot-bw)/2,top=base-h,b=document.createElement("button");
+   b.className="house";b.style.cssText=`left:${left}px;top:${top}px;width:${bw}px;height:${h}px`;
+   b.setAttribute("aria-pressed",state.pick===x.v);b.setAttribute("aria-label",`${name(x.v)}: ${x.k} of ${x.n} applications led to a talk`);
+   b.onclick=()=>{state.pick=state.pick===x.v?undefined:x.v;city.querySelectorAll(".house").forEach(e=>e.setAttribute("aria-pressed",e===b&&state.pick!==undefined));detail(g)};city.prepend(b);
+   const t=document.createElement("div");t.className="tag";t.style.cssText=`left:${off+j*slot+3}px;top:${base+9}px;width:${slot-6}px`;t.innerHTML=`<b>${x.k} of ${x.n}</b>${name(x.v)}`;city.append(t);
+   x.ids.forEach((i,q)=>{used.add(i);const e=wins[i];e.style.width=ww+"px";e.style.height=wh+"px";e.style.opacity=1;e.style.transform=`translate(${left+gap+(q%cols)*(ww+gap)}px,${top+ww+gap+Math.floor(q/cols)*fl}px)`});
+  });
+  const st=document.createElement("div");st.className="street";st.style.top=base+"px";city.append(st);y=base+66}
+ wins.forEach((e,i)=>{e.style.pointerEvents=used.has(i)?"":"none";if(!used.has(i))e.style.opacity=0});
+ city.style.height=y+8+"px";detail(g)}
+function detail(g){
+ const one=g.find(x=>x.v===state.pick),ids=state.pick!==undefined&&one?one.ids:g.flatMap(x=>x.ids),d=ids.map(i=>rows[i]),n=d.length,k=d.filter(r=>r.reached_talk).length,[lo,hi]=wilson(k,n);
+ $("title").textContent=one&&state.pick!==undefined?`${name(one.v)}: ${k} of ${n} lit up`:`${k} of ${n} lit up`;
+ $("sentence").textContent=`That is ${pct(k/n)}. With this many cases the true rate is likely between ${pct(lo)} and ${pct(hi)}. ${one&&state.pick!==undefined?"Click the building again for the whole city.":"Click a building to look inside."}`;
+ $("steps").innerHTML=[["applied",n,""],["invited",d.filter(r=>r.invited).length,"inv"],["talk or test",k,"on"],["second round",d.filter(r=>r.reached_round_2).length,"top"]].map(([l,c,q])=>`<li><span><b>${c}</b><br>${l}</span><div class="${q}" aria-hidden="true">${"<i></i>".repeat(c)}</div></li>`).join("");
+ const m={};d.forEach(r=>{if(r.stop_reason)m[r.stop_reason]=(m[r.stop_reason]||0)+1});
+ $("why").innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([v,c])=>`<li><span>${name(v)}</span><b>${c}</b></li>`).join("")||"<li>No closed process with a talk here.</li>";
+ $("rates").innerHTML=g.map(x=>`<div class="row"><span>${name(x.v)}</span><div class="plot" role="img" aria-label="${pct(x.p)}, 95% interval ${pct(x.lo)} to ${pct(x.hi)}" title="${pct(x.p)}, 95% interval ${pct(x.lo)} to ${pct(x.hi)}"><div class="ci" style="left:${100*x.lo}%;width:${100*(x.hi-x.lo)}%"></div><div class="dot" style="left:${100*x.p}%"></div></div><span class="num">${x.k} of ${x.n}</span></div>`).join("")}
+function toggles(id,opts){for(const[v,l]of Object.entries(opts)){const b=document.createElement("button");b.textContent=l;b.dataset.v=v;b.onclick=()=>{state[id]=v;state.pick=undefined;mark();build()};$(id).append(b)}}
+const mark=()=>["by","channel"].forEach(id=>$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state[id])));
+toggles("by",BY);toggles("channel",CH);mark();city.append(...wins);build();
+const tip=$("tip");
+city.onpointermove=city.onpointerdown=e=>{const w=e.target.closest(".w");if(!w){tip.style.display="none";return}const r=rows[w.dataset.i];
+ tip.textContent=`${name(r.role_group)}. Source: ${name(r.source_group)}. ${r.applied_month?"Applied in "+name(r.applied_month)+".":""} ${{top:"Reached a second round.",on:"Led to a talk or test.",inv:"Invited, but no talk.","":"No talk."}[kind(r)]} ${r.stop_reason?"Ended: "+name(r.stop_reason).toLowerCase()+".":""}`;
+ tip.style.display="block";tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=Math.max(8,Math.min(e.clientY+16,innerHeight-tip.offsetHeight-8))+"px"};
+city.onpointerleave=()=>tip.style.display="none";
+city.addEventListener("click",e=>{const w=e.target.closest(".w");if(w){const h=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList.contains("house"));h&&h.click()}});
+// dusk: the lights go on one by one, once
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)city.classList.remove("asleep");
+else{wins.forEach(e=>e.style.transitionDelay=(Math.random()*1.6).toFixed(2)+"s");requestAnimationFrame(()=>setTimeout(()=>{city.classList.remove("asleep");setTimeout(()=>wins.forEach(e=>e.style.transitionDelay=""),2200)},300))}
+let last=innerWidth;addEventListener("resize",()=>{if(innerWidth!==last){last=innerWidth;build()}});
 </script></body></html>
