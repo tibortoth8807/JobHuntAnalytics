@@ -1,0 +1,10 @@
+role_key,role_group
+1,analysis_management
+2,data_ai
+3,devops_cloud_ops
+4,dotnet_fullstack
+5,industrial_embedded
+6,low_code_platform
+7,non_it
+8,other_software
+9,testing

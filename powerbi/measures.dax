@@ -1,0 +1,16 @@
+Applications = COUNTROWS ( fact_application )
+
+Invitations = SUM ( fact_application[invited] )
+
+Talks = SUM ( fact_application[reached_talk] )
+
+Round 2 = SUM ( fact_application[reached_round_2] )
+
+Talk rate = DIVIDE ( [Talks], [Applications] )
+
+Talk rate external =
+CALCULATE ( [Talk rate], fact_application[channel] = "external" )
+
+Rate vs average =
+[Talk rate external]
+    - CALCULATE ( [Talk rate external], REMOVEFILTERS ( dim_role ), REMOVEFILTERS ( dim_source ) )

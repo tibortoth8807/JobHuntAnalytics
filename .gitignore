@@ -1,0 +1,11 @@
+# The raw tracker holds company names, contacts and notes. Never commit it.
+data/raw/
+*.xlsx
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+*.egg-info/
+*.pbix
+.DS_Store
+data/jobhunt.db
