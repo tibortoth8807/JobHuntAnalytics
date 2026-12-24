@@ -13,7 +13,10 @@ a{color:var(--on)}
 :focus-visible{outline:3px solid var(--on);outline-offset:3px}
 .sky{background:linear-gradient(#141a42,#2b2a63 45%,#6a3f78 78%,#b8606f)}
 .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
-header{padding-top:36px}
+header{padding-top:20px}
+.lang{display:flex;justify-content:flex-end;gap:4px;margin-bottom:14px}
+.lang button{font:inherit;font-size:14.5px;background:none;border:0;border-bottom:2px solid transparent;color:var(--soft);padding:8px 10px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{color:var(--ink);border-color:var(--on);font-weight:650}
 h1{font-size:clamp(32px,6.2vw,64px);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:0 0 14px;max-width:15ch}
 header p{max-width:58ch;margin:0 0 20px;font-size:17px}
 .controls{display:flex;flex-wrap:wrap;gap:12px 28px}
@@ -37,7 +40,7 @@ legend{float:left;margin-right:4px;color:var(--soft);font-size:14.5px}
 h2{font-size:24px;letter-spacing:-.015em;line-height:1.2;margin:0 0 8px}
 .soft{color:var(--soft);font-size:14.5px}
 .steps{list-style:none;padding:0;margin:18px 0 0}
-.steps li{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:start;padding:9px 0;border-top:1px solid #2a2f59}
+.steps li{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:start;padding:9px 0;border-top:1px solid #2a2f59}
 .steps b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
 .steps div{display:flex;flex-wrap:wrap;gap:3px;padding-top:5px}
 .steps i{width:7px;height:10px;border-radius:1px;background:#4d5a96}
@@ -51,7 +54,7 @@ h2{font-size:24px;letter-spacing:-.015em;line-height:1.2;margin:0 0 8px}
 .dot{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--on);box-shadow:0 0 0 2px var(--ground)}
 .num{font-variant-numeric:tabular-nums}
 .care{margin-top:44px;max-width:72ch}
-#tip{position:fixed;z-index:3;display:none;pointer-events:none;max-width:250px;background:#fff6d6;color:#1a1530;padding:9px 12px;border-radius:4px;font-size:14px;line-height:1.4}
+#tip{white-space:pre-line;position:fixed;z-index:3;display:none;pointer-events:none;max-width:250px;background:#fff6d6;color:#1a1530;padding:9px 12px;border-radius:4px;font-size:14px;line-height:1.4}
 @media (max-width:760px){.cols{grid-template-columns:1fr}.row{grid-template-columns:1fr 70px;gap:0 10px;padding:6px 0}.row .plot{grid-column:1/-1;order:3}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -59,34 +62,46 @@ h2{font-size:24px;letter-spacing:-.015em;line-height:1.2;margin:0 0 8px}
 <body>
 <div class="sky"><div class="wrap">
 <header>
-<h1>Every window is a job application</h1>
-<p>I lost my job in November 2026 and logged __TOTAL__ applications. The light is on where one led to a talk. Most of the city stayed dark, so I looked at where the lights are.</p>
+<nav class="lang" id="lang" aria-label="Language"></nav>
+<h1 data-t="h1">Every window is a job application</h1>
+<p data-t="intro">I lost my job in November 2026 and logged __TOTAL__ applications. The light is on where one led to a talk. Most of the city stayed dark, so I looked at where the lights are.</p>
 <div class="controls">
-<fieldset id="by"><legend>Build the city by</legend></fieldset>
-<fieldset id="channel"><legend>Show</legend></fieldset>
+<fieldset id="by"><legend data-t="buildBy">Build the city by</legend></fieldset>
+<fieldset id="channel"><legend data-t="show">Show</legend></fieldset>
 </div>
-<ul class="key"><li><i style="background:var(--off)"></i>No talk</li><li><i style="background:var(--inv)"></i>Invited, no talk</li><li><i style="background:var(--on)"></i>Talk or test</li><li><i style="background:var(--top);box-shadow:0 0 0 1.5px var(--on)"></i>Second round</li></ul>
+<ul class="key"><li><i style="background:var(--off)"></i><span data-t="kNone">No talk</span></li><li><i style="background:var(--inv)"></i><span data-t="kInv">Invited, no talk</span></li><li><i style="background:var(--on)"></i><span data-t="kOn">Talk or test</span></li><li><i style="background:var(--top);box-shadow:0 0 0 1.5px var(--on)"></i><span data-t="kTop">Second round</span></li></ul>
 </header>
 <div id="city" class="asleep"></div>
 </div></div>
 <div class="below"><div class="wrap">
 <div class="cols">
 <section><h2 id="title" role="status"></h2><p class="soft" id="sentence"></p><ol class="steps" id="steps"></ol></section>
-<section><h2>Why it went dark after a talk</h2><p class="soft">Closed processes, from my own notes.</p><ul class="why" id="why"></ul></section>
+<section><h2 data-t="whyH">Why it went dark after a talk</h2><p class="soft" data-t="whyP">Closed processes, from my own notes.</p><ul class="why" id="why"></ul></section>
 </div>
-<section class="sure"><h2>How sure can I be?</h2>
-<p class="soft">Dot: share that led to a talk. Bar: 95% interval, scale 0 to 100%. A long bar means too few cases to be sure.</p><div id="rates"></div></section>
-<section class="care"><h2>Read the city with care</h2>
-<p>Many quick and early internal applications were never logged, so the real city is darker. Applications to the former employer were logged mostly when they led to a talk, so only external companies are shown at first. Some processes are still open. This is one person's search, not the job market.</p>
-<p><a href="notebook.html">Read the full analysis</a>, <a href="applications.csv" download>download the data (CSV)</a> or see the <a href="https://github.com/tibortoth8807/JobHuntAnalytics">code on GitHub</a>.</p></section>
+<section class="sure"><h2 data-t="sureH">How sure can I be?</h2>
+<p class="soft" data-t="sureP">Dot: share that led to a talk. Bar: 95% interval, scale 0 to 100%. A long bar means too few cases to be sure.</p><div id="rates"></div></section>
+<section class="care"><h2 data-t="careH">Read the city with care</h2>
+<p data-t="careP">Many quick and early internal applications were never logged, so the real city is darker. Applications to the former employer were logged mostly when they led to a talk, so only external companies are shown at first. Some processes are still open. This is one person's search, not the job market.</p>
+<p data-t="links"><a href="notebook.html">Read the full analysis</a>, <a href="applications.csv" download>download the data (CSV)</a> or see the <a href="https://github.com/tibortoth8807/JobHuntAnalytics">code on GitHub</a>.</p></section>
 </div></div><div id="tip"></div>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 const rows=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id),city=$("city");
-const NAMES={non_it:"Outside IT",devops_cloud_ops:"DevOps, cloud",testing:"Testing",industrial_embedded:"Industrial, embedded",other_software:"Other software",dotnet_fullstack:".NET, full stack",data_ai:"Data, AI",analysis_management:"Analysis, mgmt",low_code_platform:"Low-code",linkedin:"LinkedIn",company_site:"Company website",job_board:"Job board",unknown:"Not logged",former_employer_external:"Former employer, public ad",job_fair:"Job fair",no_reply:"No reply",closed_other:"Closed, other",missing_experience:"Missing experience",withdrew_or_no_fit:"Withdrew or no fit",ghosted:"No answer after the talk",no_reason_given:"No reason given",coding_or_theory_test:"Coding or theory test",business_reason:"Business reason","2026-10":"October","2026-11":"November","2026-12":"December"};
-const name=v=>v==null?"Month not logged":NAMES[v]||v[0].toUpperCase()+v.slice(1);
-const BY={role_group:"Role",source_group:"Source",applied_month:"Month"},CH={external:"External companies",former_employer:"Former employer","":"All"};
-const state={by:"role_group",channel:"external",pick:undefined},pct=x=>(100*x).toFixed(0)+"%";
+const TEXT={"en": {"h1": "Every window is a job application", "intro": "I lost my job in November 2026 and logged __TOTAL__ applications. The light is on where one led to a talk. Most of the city stayed dark, so I looked at where the lights are.", "buildBy": "Build the city by", "show": "Show", "kNone": "No talk", "kInv": "Invited, no talk", "kOn": "Talk or test", "kTop": "Second round", "whyH": "Why it went dark after a talk", "whyP": "Closed processes, from my own notes.", "sureH": "How sure can I be?", "sureP": "Dot: share that led to a talk. Bar: 95% interval, scale 0 to 100%. A long bar means too few cases to be sure.", "careH": "Read the city with care", "careP": "Many quick and early internal applications were never logged, so the real city is darker. Applications to the former employer were logged mostly when they led to a talk, so only external companies are shown at first. Some processes are still open. This is one person's search, not the job market.", "links": "<a href=\"notebook.html\">Read the full analysis<\/a>, <a href=\"applications.csv\" download>download the data (CSV)<\/a> or see the <a href=\"https://github.com/tibortoth8807/JobHuntAnalytics\">code on GitHub<\/a>."}, "hu": {"h1": "Minden ablak egy állásjelentkezés", "intro": "2026 novemberében elvesztettem az állásomat, és __TOTAL__ jelentkezést naplóztam. Ott ég a lámpa, ahol beszélgetés lett belőle. A város nagy része sötét maradt, ezért azt néztem meg, hol vannak a fények.", "buildBy": "A város felosztása", "show": "Mutasd", "kNone": "Nem volt beszélgetés", "kInv": "Meghívtak, de nem lett beszélgetés", "kOn": "Beszélgetés vagy teszt", "kTop": "Második kör", "whyH": "Miért aludt ki a fény beszélgetés után?", "whyP": "Lezárt folyamatok, a saját jegyzeteim alapján.", "sureH": "Mennyire lehetek biztos benne?", "sureP": "Pont: a beszélgetésig jutott jelentkezések aránya. Sáv: 95%-os intervallum, 0-tól 100%-ig. A hosszú sáv azt jelenti, hogy túl kevés az eset a biztos állításhoz.", "careH": "Mire figyelj a városnál?", "careP": "Sok gyors és korai belső jelentkezést nem naplóztam, ezért a valódi város sötétebb. A korábbi munkáltatómnál főleg azokat írtam fel, amelyekből beszélgetés lett, ezért először csak a külső cégek látszanak. Néhány folyamat még nyitott. Ez egyetlen ember álláskeresése, nem a teljes munkaerőpiac.", "links": "<a href=\"notebook.html\">A teljes elemzés (angolul)<\/a>, <a href=\"applications.csv\" download>az adatok letöltése (CSV)<\/a> és <a href=\"https://github.com/tibortoth8807/JobHuntAnalytics\">a kód a GitHubon<\/a>."}, "de": {"h1": "Jedes Fenster ist eine Bewerbung", "intro": "Im November 2026 habe ich meine Stelle verloren und __TOTAL__ Bewerbungen protokolliert. Licht brennt dort, wo es zu einem Gespräch kam. Der größte Teil der Stadt blieb dunkel, also habe ich nachgesehen, wo die Lichter sind.", "buildBy": "Stadt aufbauen nach", "show": "Anzeigen", "kNone": "Kein Gespräch", "kInv": "Eingeladen, kein Gespräch", "kOn": "Gespräch oder Test", "kTop": "Zweite Runde", "whyH": "Warum das Licht nach einem Gespräch ausging", "whyP": "Abgeschlossene Verfahren, nach meinen eigenen Notizen.", "sureH": "Wie sicher kann ich sein?", "sureP": "Punkt: Anteil der Bewerbungen, die zu einem Gespräch führten. Balken: 95-%-Intervall, Skala 0 bis 100 %. Ein langer Balken heißt: zu wenige Fälle für eine sichere Aussage.", "careH": "Was die Stadt nicht zeigt", "careP": "Viele schnelle und frühe interne Bewerbungen habe ich nicht protokolliert, die echte Stadt ist also dunkler. Beim früheren Arbeitgeber habe ich vor allem Bewerbungen notiert, die zu einem Gespräch führten. Deshalb sind zuerst nur externe Firmen zu sehen. Einige Verfahren laufen noch. Das ist die Stellensuche einer einzelnen Person, nicht der Arbeitsmarkt.", "links": "<a href=\"notebook.html\">Vollständige Analyse (auf Englisch)<\/a>, <a href=\"applications.csv\" download>Daten herunterladen (CSV)<\/a> und <a href=\"https://github.com/tibortoth8807/JobHuntAnalytics\">Code auf GitHub<\/a>."}};
+const NAMES={en:{non_it:"Outside IT",devops_cloud_ops:"DevOps, cloud",testing:"Testing",industrial_embedded:"Industrial, embedded",other_software:"Other software",dotnet_fullstack:".NET, full stack",data_ai:"Data, AI",analysis_management:"Analysis, mgmt",low_code_platform:"Low-code",linkedin:"LinkedIn",company_site:"Company website",job_board:"Job board",unknown:"Not logged",former_employer_external:"Former employer, public ad",job_fair:"Job fair",no_reply:"No reply",closed_other:"Closed, other",missing_experience:"Missing experience",withdrew_or_no_fit:"Withdrew or no fit",ghosted:"No answer after the talk",no_reason_given:"No reason given",coding_or_theory_test:"Coding or theory test",business_reason:"Business reason","2026-10":"October","2026-11":"November","2026-12":"December",internal:"Internal",recruiter:"Recruiter",referral:"Referral",language:"Language"},
+hu:{non_it:"Nem IT",devops_cloud_ops:"DevOps, felhő",testing:"Tesztelés",industrial_embedded:"Ipari, beágyazott",other_software:"Egyéb szoftver",dotnet_fullstack:".NET, full stack",data_ai:"Adat, AI",analysis_management:"Elemzés, vezetés",low_code_platform:"Low-code",linkedin:"LinkedIn",company_site:"Céges weboldal",internal:"Belső",job_board:"Állásportál",unknown:"Nincs naplózva",recruiter:"Fejvadász",former_employer_external:"Korábbi munkáltató, külső",referral:"Ajánlás",job_fair:"Állásbörze",missing_experience:"Hiányzó tapasztalat",withdrew_or_no_fit:"Visszaléptem vagy nem illett",ghosted:"Nem válaszoltak a beszélgetés után",no_reason_given:"Nem mondtak okot",language:"Nyelvtudás",coding_or_theory_test:"Kódolási vagy elméleti teszt",business_reason:"Üzleti ok","2026-10":"Október","2026-11":"November","2026-12":"December"},
+de:{non_it:"Außerhalb der IT",devops_cloud_ops:"DevOps, Cloud",testing:"Testing",industrial_embedded:"Industrie, Embedded",other_software:"Andere Software",dotnet_fullstack:".NET, Full Stack",data_ai:"Daten, KI",analysis_management:"Analyse, Leitung",low_code_platform:"Low-Code",linkedin:"LinkedIn",company_site:"Firmenwebsite",internal:"Intern",job_board:"Jobbörse",unknown:"Nicht notiert",recruiter:"Recruiter",former_employer_external:"Ex-Arbeitgeber, extern",referral:"Empfehlung",job_fair:"Jobmesse",missing_experience:"Fehlende Erfahrung",withdrew_or_no_fit:"Zurückgezogen oder unpassend",ghosted:"Keine Antwort nach dem Gespräch",no_reason_given:"Kein Grund genannt",language:"Sprachkenntnisse",coding_or_theory_test:"Coding- oder Theorietest",business_reason:"Geschäftliche Gründe","2026-10":"Oktober","2026-11":"November","2026-12":"Dezember"}};
+const UI={en:{by:{role_group:"Role",source_group:"Source",applied_month:"Month"},ch:{external:"External companies",former_employer:"Former employer","":"All"},noMonth:"Month not logged",of:(k,n)=>`${k} of ${n}`,pct:"%",
+ title:(k,n)=>`${k} of ${n} lit up`,say:(p,a,b)=>`That is ${p}. With this many cases the true rate is likely between ${a} and ${b}.`,back:"Click the building again for the whole city.",look:"Click a building to look inside.",steps:["applied","invited","talk or test","second round"],noStop:"No closed process with a talk here.",ci:(p,a,b)=>`${p}, 95% interval ${a} to ${b}`,house:(v,k,n)=>`${v}: ${k} of ${n} applications led to a talk`,src:"Source",applied:"Applied",ended:"Ended",kind:{top:"Reached a second round",on:"Led to a talk or test",inv:"Invited, but no talk","":"No talk"},doc:"JobHuntAnalytics: __TOTAL__ windows, one job search"},
+hu:{by:{role_group:"Szerepkör",source_group:"Forrás",applied_month:"Hónap"},ch:{external:"Külső cégek",former_employer:"Korábbi munkáltató","":"Összes"},noMonth:"Hónap nincs naplózva",of:(k,n)=>`${k} / ${n}`,pct:"%",
+ title:(k,n)=>`${n} ablak, ${k} világít`,say:(p,a,b)=>`Az arány ${p}. Ennyi eset alapján a valódi arány valószínűleg ${a} és ${b} között van.`,back:"Kattints újra az épületre a teljes városhoz.",look:"Kattints egy épületre, és nézz bele.",steps:["jelentkezés","meghívás","beszélgetés vagy teszt","második kör"],noStop:"Itt nincs lezárt folyamat, amelyben volt beszélgetés.",ci:(p,a,b)=>`${p}, 95%-os intervallum: ${a} és ${b} között`,house:(v,k,n)=>`${v}: ${n} jelentkezés, ebből ${k} jutott beszélgetésig`,src:"Forrás",applied:"Jelentkezés",ended:"Miért ért véget",kind:{top:"Eljutott a második körig",on:"Beszélgetés vagy teszt lett belőle",inv:"Meghívtak, de nem lett beszélgetés","":"Nem volt beszélgetés"},doc:"JobHuntAnalytics: __TOTAL__ ablak, egy álláskeresés"},
+de:{by:{role_group:"Rolle",source_group:"Quelle",applied_month:"Monat"},ch:{external:"Externe Firmen",former_employer:"Früherer Arbeitgeber","":"Alle"},noMonth:"Monat nicht notiert",of:(k,n)=>`${k} von ${n}`,pct:" %",
+ title:(k,n)=>`${k} von ${n} Fenstern leuchten`,say:(p,a,b)=>`Das sind ${p}. Bei so vielen Fällen liegt die wahre Quote wahrscheinlich zwischen ${a} und ${b}.`,back:"Noch einmal auf das Gebäude klicken, um die ganze Stadt zu sehen.",look:"Auf ein Gebäude klicken, um hineinzusehen.",steps:["Bewerbungen","Einladungen","Gespräch oder Test","zweite Runde"],noStop:"Hier gibt es kein abgeschlossenes Verfahren mit Gespräch.",ci:(p,a,b)=>`${p}, 95-%-Intervall ${a} bis ${b}`,house:(v,k,n)=>`${v}: ${k} von ${n} Bewerbungen führten zu einem Gespräch`,src:"Quelle",applied:"Beworben",ended:"Ende",kind:{top:"Zweite Runde erreicht",on:"Führte zu Gespräch oder Test",inv:"Eingeladen, aber kein Gespräch","":"Kein Gespräch"},doc:"JobHuntAnalytics: __TOTAL__ Fenster, eine Stellensuche"}};
+const LANGS={hu:"Magyar",en:"English",de:"Deutsch"};
+// ?lang=de in the link wins, then the last choice, then the browser's language, then English
+let lang=(()=>{let saved=null;try{saved=localStorage.getItem("lang")}catch{}return[new URLSearchParams(location.search).get("lang"),saved,...(navigator.languages||[]).map(l=>l.slice(0,2))].find(l=>l in LANGS)||"en"})();
+const name=v=>v==null?UI[lang].noMonth:NAMES[lang][v]||v;
+const state={by:"role_group",channel:"external",pick:undefined},pct=x=>(100*x).toFixed(0)+UI[lang].pct;
 // same formula as wilson() in src/jobhunt/stats.py
 function wilson(k,n,z=1.96){if(!n)return[0,1];const p=k/n,c=p+z*z/(2*n),s=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)),d=1+z*z/n;return[Math.max(0,(c-s)/d),Math.min(1,(c+s)/d)]}
 const kind=r=>r.reached_round_2?"top":r.reached_talk?"on":r.invited?"inv":"";
@@ -106,28 +121,34 @@ function build(){
   line.forEach((x,j)=>{
    const h=Math.ceil(x.n/cols)*fl+gap+ww,left=off+j*slot+(slot-bw)/2,top=base-h,b=document.createElement("button");
    b.className="house";b.style.cssText=`left:${left}px;top:${top}px;width:${bw}px;height:${h}px`;
-   b.setAttribute("aria-pressed",state.pick===x.v);b.setAttribute("aria-label",`${name(x.v)}: ${x.k} of ${x.n} applications led to a talk`);
+   b.setAttribute("aria-pressed",state.pick===x.v);b.setAttribute("aria-label",UI[lang].house(name(x.v),x.k,x.n));
    b.onclick=()=>{state.pick=state.pick===x.v?undefined:x.v;city.querySelectorAll(".house").forEach(e=>e.setAttribute("aria-pressed",e===b&&state.pick!==undefined));detail(g)};city.prepend(b);
-   const t=document.createElement("div");t.className="tag";t.style.cssText=`left:${off+j*slot+3}px;top:${base+9}px;width:${slot-6}px`;t.innerHTML=`<b>${x.k} of ${x.n}</b>${name(x.v)}`;city.append(t);
+   const t=document.createElement("div");t.className="tag";t.style.cssText=`left:${off+j*slot+3}px;top:${base+9}px;width:${slot-6}px`;t.innerHTML=`<b>${UI[lang].of(x.k,x.n)}</b>${name(x.v)}`;city.append(t);
    x.ids.forEach((i,q)=>{used.add(i);const e=wins[i];e.style.width=ww+"px";e.style.height=wh+"px";e.style.opacity=1;e.style.transform=`translate(${left+gap+(q%cols)*(ww+gap)}px,${top+ww+gap+Math.floor(q/cols)*fl}px)`});
   });
-  const st=document.createElement("div");st.className="street";st.style.top=base+"px";city.append(st);y=base+66}
+  const st=document.createElement("div");st.className="street";st.style.top=base+"px";city.append(st);y=base+Math.max(66,...[...city.querySelectorAll(".tag")].slice(-line.length).map(e=>e.offsetHeight+18))}
  wins.forEach((e,i)=>{e.style.pointerEvents=used.has(i)?"":"none";if(!used.has(i))e.style.opacity=0});
  city.style.height=y+8+"px";detail(g)}
 function detail(g){
  const one=g.find(x=>x.v===state.pick),ids=state.pick!==undefined&&one?one.ids:g.flatMap(x=>x.ids),d=ids.map(i=>rows[i]),n=d.length,k=d.filter(r=>r.reached_talk).length,[lo,hi]=wilson(k,n);
- $("title").textContent=one&&state.pick!==undefined?`${name(one.v)}: ${k} of ${n} lit up`:`${k} of ${n} lit up`;
- $("sentence").textContent=`That is ${pct(k/n)}. With this many cases the true rate is likely between ${pct(lo)} and ${pct(hi)}. ${one&&state.pick!==undefined?"Click the building again for the whole city.":"Click a building to look inside."}`;
- $("steps").innerHTML=[["applied",n,""],["invited",d.filter(r=>r.invited).length,"inv"],["talk or test",k,"on"],["second round",d.filter(r=>r.reached_round_2).length,"top"]].map(([l,c,q])=>`<li><span><b>${c}</b><br>${l}</span><div class="${q}" aria-hidden="true">${"<i></i>".repeat(c)}</div></li>`).join("");
+ const u=UI[lang],inside=one&&state.pick!==undefined;$("title").textContent=(inside?name(one.v)+": ":"")+u.title(k,n);
+ $("sentence").textContent=u.say(pct(k/n),pct(lo),pct(hi))+" "+(inside?u.back:u.look);
+ $("steps").innerHTML=[[u.steps[0],n,""],[u.steps[1],d.filter(r=>r.invited).length,"inv"],[u.steps[2],k,"on"],[u.steps[3],d.filter(r=>r.reached_round_2).length,"top"]].map(([l,c,q])=>`<li><span><b>${c}</b><br>${l}</span><div class="${q}" aria-hidden="true">${"<i></i>".repeat(c)}</div></li>`).join("");
  const m={};d.forEach(r=>{if(r.stop_reason)m[r.stop_reason]=(m[r.stop_reason]||0)+1});
- $("why").innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([v,c])=>`<li><span>${name(v)}</span><b>${c}</b></li>`).join("")||"<li>No closed process with a talk here.</li>";
- $("rates").innerHTML=g.map(x=>`<div class="row"><span>${name(x.v)}</span><div class="plot" role="img" aria-label="${pct(x.p)}, 95% interval ${pct(x.lo)} to ${pct(x.hi)}" title="${pct(x.p)}, 95% interval ${pct(x.lo)} to ${pct(x.hi)}"><div class="ci" style="left:${100*x.lo}%;width:${100*(x.hi-x.lo)}%"></div><div class="dot" style="left:${100*x.p}%"></div></div><span class="num">${x.k} of ${x.n}</span></div>`).join("")}
-function toggles(id,opts){for(const[v,l]of Object.entries(opts)){const b=document.createElement("button");b.textContent=l;b.dataset.v=v;b.onclick=()=>{state[id]=v;state.pick=undefined;mark();build()};$(id).append(b)}}
+ $("why").innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([v,c])=>`<li><span>${name(v)}</span><b>${c}</b></li>`).join("")||`<li>${u.noStop}</li>`;
+ $("rates").innerHTML=g.map(x=>`<div class="row"><span>${name(x.v)}</span><div class="plot" role="img" aria-label="${u.ci(pct(x.p),pct(x.lo),pct(x.hi))}" title="${u.ci(pct(x.p),pct(x.lo),pct(x.hi))}"><div class="ci" style="left:${100*x.lo}%;width:${100*(x.hi-x.lo)}%"></div><div class="dot" style="left:${100*x.p}%"></div></div><span class="num">${u.of(x.k,x.n)}</span></div>`).join("")}
 const mark=()=>["by","channel"].forEach(id=>$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state[id])));
-toggles("by",BY);toggles("channel",CH);mark();city.append(...wins);build();
+function toggles(id,opts){$(id).querySelectorAll("button").forEach(b=>b.remove());for(const[v,l]of Object.entries(opts)){const b=document.createElement("button");b.textContent=l;b.dataset.v=v;b.onclick=()=>{state[id]=v;state.pick=undefined;mark();build()};$(id).append(b)}}
+function translate(){
+ document.documentElement.lang=lang;document.title=UI[lang].doc;
+ document.querySelectorAll("[data-t]").forEach(e=>e.innerHTML=TEXT[lang][e.dataset.t]);
+ toggles("by",UI[lang].by);toggles("channel",UI[lang].ch);mark();
+ $("lang").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.lang===lang))}
+for(const[l,label]of Object.entries(LANGS)){const b=document.createElement("button");b.lang=l;b.textContent=label;b.onclick=()=>{lang=l;try{localStorage.setItem("lang",l)}catch{}const q=new URL(location);q.searchParams.set("lang",l);try{history.replaceState(null,"",q)}catch{}translate();build()};$("lang").append(b)}
+translate();city.append(...wins);build();
 const tip=$("tip");
 city.onpointermove=city.onpointerdown=e=>{const w=e.target.closest(".w");if(!w){tip.style.display="none";return}const r=rows[w.dataset.i];
- tip.textContent=`${name(r.role_group)}. Source: ${name(r.source_group)}. ${r.applied_month?"Applied in "+name(r.applied_month)+".":""} ${{top:"Reached a second round.",on:"Led to a talk or test.",inv:"Invited, but no talk.","":"No talk."}[kind(r)]} ${r.stop_reason?"Ended: "+name(r.stop_reason).toLowerCase()+".":""}`;
+ const u=UI[lang];tip.textContent=[name(r.role_group),u.src+": "+name(r.source_group),r.applied_month&&u.applied+": "+name(r.applied_month),u.kind[kind(r)],r.stop_reason&&u.ended+": "+name(r.stop_reason)].filter(Boolean).join("\n");
  tip.style.display="block";tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+"px";tip.style.top=Math.max(8,Math.min(e.clientY+16,innerHeight-tip.offsetHeight-8))+"px"};
 city.onpointerleave=()=>tip.style.display="none";
 city.addEventListener("click",e=>{const w=e.target.closest(".w");if(w){const h=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList.contains("house"));h&&h.click()}});

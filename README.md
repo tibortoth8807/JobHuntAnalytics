@@ -4,7 +4,7 @@
 
 [![A city at night where every window is one job application and the lit ones led to a talk](docs/city.png)](https://tibortoth8807.github.io/JobHuntAnalytics/)
 
-**[Walk through the city](https://tibortoth8807.github.io/JobHuntAnalytics/)**: every window is one application, and the light is on where it led to a talk. Rebuild it by role, source or month.
+**[Walk through the city](https://tibortoth8807.github.io/JobHuntAnalytics/)**: every window is one application, and the light is on where it led to a talk. Rebuild it by role, source or month, in English, Hungarian or German.
 
 ![Talk rate per role group](docs/charts/roles.png)
 
